@@ -27,7 +27,7 @@ export function AuthLayout({
   mode,
 }: {
   children: ReactNode;
-  mode: "login" | "register";
+  mode: "login" | "register" | "invite";
 }) {
   const sections = (
     <>
@@ -99,15 +99,17 @@ export function AuthLayout({
         <div className="auth-content">
           <Brand compact />
           <span className="auth-kicker">
-            {mode === "login" ? "SECURE PROJECT ACCESS" : "GET STARTED"}
+            {mode === "login" ? "SECURE PROJECT ACCESS" : mode === "register" ? "GET STARTED" : "PROJECT INVITATION"}
           </span>
           <h2 className="auth-heading">
-            {mode === "login" ? "Welcome back" : "Create your account"}
+            {mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : "Join your project team"}
           </h2>
           <p className="auth-subheading">
             {mode === "login"
               ? "Sign in to continue to your project workspace."
-              : "Start building a clearer record of work on site."}
+              : mode === "register"
+                ? "Start building a clearer record of work on site."
+                : "Set up your account to access your subcontractor workspace."}
           </p>
           {mode === "register" && (
             <p className="account-type-note">

@@ -83,7 +83,7 @@ export async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-function getApiBaseUrl(): URL | null {
+export function getApiBaseUrl(): URL | null {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!configuredUrl) return null;
 
@@ -122,6 +122,14 @@ export function getBackendOnboardingUrl(
   return new URL(`${baseUrl.pathname}/onboarding${suffix}`, baseUrl).toString();
 }
 
+export function getBackendProjectsUrl(
+  endpoint: "list" | "create",
+): string | null {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
+  return new URL(`${baseUrl.pathname}/projects`, baseUrl).toString();
+}
+
 export function isSameOriginRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
@@ -148,7 +156,7 @@ function backendErrorMessage(payload: unknown, fallback: string): string {
     : fallback;
 }
 
-function setAuthCookie(response: NextResponse, token: string): void {
+export function setAuthCookie(response: NextResponse, token: string): void {
   response.cookies.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
