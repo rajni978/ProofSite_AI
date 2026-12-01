@@ -1,33 +1,42 @@
+
 import type { RequestHandler } from "express";
 import { Types } from "mongoose";
 import { User } from "../models/user.model";
 import { ApiError } from "../utils/api-error";
 
-async function getAdminOrganization(
+async function getWorkerScope(
   request: Parameters<RequestHandler>[0],
-): Promise<string> {
+): Promise<{
+  organizationId: Types.ObjectId;
+  subcontractorId?: Types.ObjectId;
+}> {
   if (!request.authUser) {
     throw new ApiError(401, "Authentication is required");
   }
 
-  const admin = await User.findById(request.authUser.userId);
+  const currentUser = await User.findById(request.authUser.userId);
 
-  if (!admin || admin.status !== "ACTIVE") {
+  if (!currentUser || currentUser.status !== "ACTIVE") {
     throw new ApiError(401, "Invalid or expired token");
   }
 
-  if (admin.role !== "ADMIN") {
-    throw new ApiError(403, "Only administrators can access workers");
+  if (currentUser.role !== "ADMIN" && currentUser.role !== "SUBCONTRACTOR") {
+    throw new ApiError(403, "You do not have permission to access workers");
   }
 
-  if (!admin.organizationId) {
+  if (!currentUser.organizationId) {
     throw new ApiError(
       403,
       "Your account is not associated with an organization",
     );
   }
 
-  return admin.organizationId.toString();
+  return {
+    organizationId: currentUser.organizationId,
+    ...(currentUser.role === "SUBCONTRACTOR"
+      ? { subcontractorId: currentUser._id }
+      : {}),
+  };
 }
 
 function escapeRegex(value: string): string {
@@ -35,7 +44,7 @@ function escapeRegex(value: string): string {
 }
 
 export const listWorkers: RequestHandler = async (request, response) => {
-  const organizationId = await getAdminOrganization(request);
+  const scope = await getWorkerScope(request);
 
   const q =
     typeof request.query.q === "string"
@@ -54,11 +63,12 @@ export const listWorkers: RequestHandler = async (request, response) => {
     throw new ApiError(400, "Invalid worker status filter");
   }
 
-  const mongoOrganizationId = new Types.ObjectId(organizationId);
-
   const baseFilter = {
-    organizationId: mongoOrganizationId,
+    organizationId: scope.organizationId,
     role: "WORKER" as const,
+    ...(scope.subcontractorId
+      ? { subcontractorId: scope.subcontractorId }
+      : {}),
   };
 
   const workerFilter = {
