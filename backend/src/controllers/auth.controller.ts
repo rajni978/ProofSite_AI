@@ -4,6 +4,7 @@ import { parseLoginInput, parseRegistrationInput } from "../middleware/validate-
 import { signAuthToken } from "../utils/jwt";
 import { ApiError } from "../utils/api-error";
 
+
 function toPublicUser(user: {
   id: string;
   fullName: string;
@@ -11,6 +12,7 @@ function toPublicUser(user: {
   role: string;
   status: string;
   organizationId?: { toString(): string } | null;
+  subcontractorId?: { toString(): string } | null;
   onboardingStatus: string;
   createdAt: Date;
   updatedAt: Date;
@@ -22,11 +24,13 @@ function toPublicUser(user: {
     role: user.role,
     status: user.status,
     organizationId: user.organizationId?.toString() ?? null,
+    subcontractorId: user.subcontractorId?.toString() ?? null,
     onboardingStatus: user.onboardingStatus,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
 }
+
 
 export const register: RequestHandler = async (request, response) => {
   const input = parseRegistrationInput(request.body);

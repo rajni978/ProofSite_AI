@@ -14,19 +14,6 @@ organizationInvitationsRouter.post("/accept", acceptInvitation);
 organizationInvitationsRouter.post(
   "/",
   authenticate,
-  authorizeRoles("ADMIN"),
+ authorizeRoles("ADMIN", "SUBCONTRACTOR"),
   createInvitation,
 );
-// import { Router } from "express";
-// import { authenticate } from "../middleware/authenticate";
-// import { authorizeRoles } from "../middleware/authorize-roles";
-// import { createInvitation } from "../controllers/organization-invitations.controller";
-
-// export const organizationInvitationsRouter = Router();
-
-// organizationInvitationsRouter.use(
-//   authenticate,
-//   authorizeRoles("ADMIN"),
-// );
-
-// organizationInvitationsRouter.post("/", createInvitation);

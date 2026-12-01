@@ -1,10 +1,12 @@
 
 import { apiRequest } from "./api";
 
+export type InvitationRole = "SUBCONTRACTOR" | "WORKER";
+
 export interface CreateInvitationInput {
   fullName: string;
   email: string;
-  role: "SUBCONTRACTOR";
+  role: InvitationRole;
 }
 
 export interface CreateInvitationResponse {
@@ -17,7 +19,7 @@ export interface CreateInvitationResponse {
     id: string;
     fullName: string;
     email: string;
-    role: "SUBCONTRACTOR";
+    role: InvitationRole;
     status: "PENDING";
     expiresAt: string;
     invitationToken: string;
@@ -47,13 +49,19 @@ export interface AcceptInvitationResponse {
     id: string;
     fullName: string;
     email: string;
-    role: "SUBCONTRACTOR";
+    role: InvitationRole;
     status: "ACTIVE";
     organizationId: string;
-    onboardingStatus: string;
+    subcontractorId: string | null;
+    onboardingStatus:
+      | "NOT_REQUIRED"
+      | "NOT_STARTED"
+      | "IN_PROGRESS"
+      | "COMPLETED";
     createdAt: string;
     updatedAt: string;
   };
+  token: string;
 }
 
 export async function acceptOrganizationInvitation(

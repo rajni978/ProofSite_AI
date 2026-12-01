@@ -26,8 +26,9 @@ export interface UserFields {
   password: string;
   role: UserRole;
   status: UserStatus;
-  organizationId?: Types.ObjectId | null;
-  onboardingStatus: OnboardingStatus;
+organizationId?: Types.ObjectId | null;
+subcontractorId?: Types.ObjectId | null;
+onboardingStatus: OnboardingStatus;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -78,6 +79,12 @@ const userSchema = new Schema<UserFields, UserModel, UserMethods>(
       ref: "Organization",
       default: null,
     },
+
+    subcontractorId: {
+  type: Schema.Types.ObjectId,
+  ref: "User",
+  default: null,
+},
     onboardingStatus: {
       type: String,
       enum: ONBOARDING_STATUSES,

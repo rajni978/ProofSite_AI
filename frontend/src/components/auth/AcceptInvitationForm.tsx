@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -23,12 +24,19 @@ export function AcceptInvitationForm({ token }: { token: string }) {
     setError("");
 
     if (!validToken) {
-      setError("This invitation link is invalid. Please ask your project administrator for a new invitation.");
+      setError(
+        "This invitation link is invalid. Please ask your project administrator for a new invitation.",
+      );
       return;
     }
 
-    if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
-      setError("Password must be at least 8 characters and no more than 72 bytes.");
+    if (
+      password.length < 8 ||
+      new TextEncoder().encode(password).length > 72
+    ) {
+      setError(
+        "Password must be at least 8 characters and no more than 72 bytes.",
+      );
       return;
     }
 
@@ -40,8 +48,17 @@ export function AcceptInvitationForm({ token }: { token: string }) {
     setLoading(true);
 
     try {
-      await acceptOrganizationInvitation({ token, password });
-      router.replace("/dashboard/subcontractor");
+      const result = await acceptOrganizationInvitation({
+        token,
+        password,
+      });
+
+      const dashboardPath =
+        result.user.role === "WORKER"
+          ? "/dashboard/worker"
+          : "/dashboard/subcontractor";
+
+      router.replace(dashboardPath);
       router.refresh();
     } catch (requestError) {
       setError(
@@ -84,8 +101,20 @@ export function AcceptInvitationForm({ token }: { token: string }) {
 
       <AuthButton loading={loading} loadingLabel="Accepting invitation...">
         Accept invitation
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
-          <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          viewBox="0 0 20 20"
+          width="17"
+          height="17"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 10h11m-4-4 4 4-4 4"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </AuthButton>
     </form>

@@ -37,42 +37,46 @@ function isUserStatus(value: unknown): value is UserStatus {
 export function parseAuthUser(value: unknown): AuthUser | null {
   if (!isRecord(value)) return null;
 
-  const {
-    id,
-    fullName,
-    email,
-    role,
-    status,
-    organizationId,
-    onboardingStatus,
-    createdAt,
-    updatedAt,
-  } = value;
+const {
+  id,
+  fullName,
+  email,
+  role,
+  status,
+  organizationId,
+  subcontractorId,
+  onboardingStatus,
+  createdAt,
+  updatedAt,
+} = value;
+
   if (
     typeof id !== "string" ||
     typeof fullName !== "string" ||
     typeof email !== "string" ||
     !isUserRole(role) ||
     !isUserStatus(status) ||
-    (organizationId !== null && typeof organizationId !== "string") ||
-    !isOnboardingStatus(onboardingStatus) ||
+(organizationId !== null && typeof organizationId !== "string") ||
+(subcontractorId !== null && typeof subcontractorId !== "string") ||
+!isOnboardingStatus(onboardingStatus) ||
     typeof createdAt !== "string" ||
     typeof updatedAt !== "string"
   ) {
     return null;
   }
 
-  return {
-    id,
-    fullName,
-    email,
-    role,
-    status,
-    organizationId,
-    onboardingStatus,
-    createdAt,
-    updatedAt,
-  };
+return {
+  id,
+  fullName,
+  email,
+  role,
+  status,
+  organizationId,
+  subcontractorId,
+  onboardingStatus,
+  createdAt,
+  updatedAt,
+};
 }
 
 export async function readJson(response: Response): Promise<unknown> {

@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
-
 interface InvitationEmailInput {
   fullName: string;
   email: string;
+role: "SUBCONTRACTOR" | "SUPERVISOR" | "WORKER";
   invitationLink: string;
   expiresAt: Date;
 }
@@ -36,6 +36,13 @@ export async function sendInvitationEmail(
     SMTP_PASS,
     EMAIL_FROM,
   } = process.env;
+
+const roleLabel =
+  input.role === "WORKER"
+    ? "worker"
+    : input.role === "SUPERVISOR"
+      ? "supervisor"
+      : "subcontractor";
 
   if (
     !SMTP_HOST ||
@@ -82,11 +89,11 @@ export async function sendInvitationEmail(
     await transporter.sendMail({
       from: EMAIL_FROM,
       to: input.email,
-      subject: "You're invited to join a project on ProofSite AI",
+     subject: `You're invited to join ProofSite AI as a ${roleLabel}`,
       text: [
         `Hello ${input.fullName},`,
         "",
-        "You have been invited to join a project team on ProofSite AI as a subcontractor.",
+       `You have been invited to join a project team on ProofSite AI as a ${roleLabel}.`,
         "",
         `Accept your invitation: ${input.invitationLink}`,
         "",
@@ -100,7 +107,7 @@ export async function sendInvitationEmail(
         <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #25233a;">
           <h2>You're invited to ProofSite AI</h2>
           <p>Hello ${safeName},</p>
-          <p>You have been invited to join a project team as a subcontractor.</p>
+         <p>You have been invited to join a project team as a ${roleLabel}.</p>
           <p style="margin: 28px 0;">
             <a href="${safeLink}" style="background: #6046d8; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none;">
               Accept invitation

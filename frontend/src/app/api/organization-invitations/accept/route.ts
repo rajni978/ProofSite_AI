@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import {
   authError,
@@ -89,14 +90,33 @@ export async function POST(request: Request) {
 
   if (
     !user ||
-    user.role !== "SUBCONTRACTOR" ||
+    (user.role !== "SUBCONTRACTOR" && user.role !== "WORKER") ||
     user.status !== "ACTIVE" ||
     typeof user.organizationId !== "string" ||
     typeof token !== "string" ||
     token.length === 0 ||
     token.length > 4096
   ) {
-    return authError(502, "Invitation service returned an invalid account response");
+    return authError(
+      502,
+      "Invitation service returned an invalid account response",
+    );
+  }
+
+  // Workers must be linked to a Subcontractor.
+  if (user.role === "WORKER" && !user.subcontractorId) {
+    return authError(
+      502,
+      "Worker account is missing its subcontractor relationship",
+    );
+  }
+
+  // Subcontractors should not have a parent subcontractor.
+  if (user.role === "SUBCONTRACTOR" && user.subcontractorId !== null) {
+    return authError(
+      502,
+      "Invalid subcontractor account relationship",
+    );
   }
 
   const response = NextResponse.json(
