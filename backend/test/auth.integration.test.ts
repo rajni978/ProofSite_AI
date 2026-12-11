@@ -5,17 +5,17 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import mongoose from "mongoose";
+import { connectToE2EDatabase } from "../src/config/database";
 import app from "../src/app";
 import { User } from "../src/models/user.model";
 
 test(
   "registration, login, duplicate rejection, and protected profile endpoint",
-  { skip: !process.env.MONGODB_URI || !process.env.JWT_SECRET },
-  async (context) => {
+  { skip: process.env.E2E_TEST_MODE !== "true" },
+  async () => {
     const mongoUri = process.env.MONGODB_URI;
     if (!mongoUri || !process.env.JWT_SECRET) {
-      context.skip("MONGODB_URI and JWT_SECRET are required for integration tests");
-      return;
+      throw new Error("E2E_TEST_MODE requires MONGODB_URI and JWT_SECRET");
     }
 
     const email = `auth-test-${randomBytes(12).toString("hex")}@example.com`;
@@ -24,7 +24,7 @@ test(
     let server: ReturnType<typeof app.listen> | undefined;
 
     try {
-      await mongoose.connect(mongoUri);
+      await connectToE2EDatabase(mongoUri);
       connected = true;
 
       server = app.listen(0);

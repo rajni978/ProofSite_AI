@@ -9,21 +9,42 @@ import {
   createSubmission,
   getAssignedProjects,
   getMySubmissions,
+  getSubmissionById,
+  listOrganizationSubmissions,
+  reviewSubmission,
 } from "../controllers/submissions.controller";
 
 export const submissionsRouter = Router();
 
-submissionsRouter.use(
-  authenticate,
-  authorizeRoles("SUBCONTRACTOR"),
-);
+submissionsRouter.use(authenticate);
 
-submissionsRouter.get("/projects", getAssignedProjects);
+submissionsRouter.get(
+  "/projects",
+  authorizeRoles("SUBCONTRACTOR"),
+  getAssignedProjects,
+);
 
 submissionsRouter.post(
   "/",
+  authorizeRoles("SUBCONTRACTOR"),
   uploadProof.array("images", 5),
   createSubmission,
 );
 
-submissionsRouter.get("/", getMySubmissions);
+submissionsRouter.patch(
+  "/:submissionId/review",
+  authorizeRoles("ADMIN"),
+  reviewSubmission,
+);
+
+submissionsRouter.get(
+  "/:submissionId",
+  authorizeRoles("ADMIN"),
+  getSubmissionById,
+);
+
+submissionsRouter.get(
+  "/",
+  authorizeRoles("ADMIN", "SUBCONTRACTOR"),
+  getMySubmissions,
+);

@@ -1,6 +1,7 @@
 import type { ProjectStatus, VerificationStatus } from "@/types/dashboard";
+import type { ProjectStatus as RecordProjectStatus } from "@/types/projects";
 
-type BadgeStatus = ProjectStatus | VerificationStatus | "In progress" | "To do" | "Pending";
+type BadgeStatus = ProjectStatus | RecordProjectStatus | VerificationStatus | "In progress" | "To do" | "Pending";
 
 export function StatusBadge({ status }: { status: BadgeStatus }) {
   const className = status

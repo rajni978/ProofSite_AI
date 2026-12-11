@@ -126,9 +126,7 @@ export function getBackendOnboardingUrl(
   return new URL(`${baseUrl.pathname}/onboarding${suffix}`, baseUrl).toString();
 }
 
-export function getBackendProjectsUrl(
-  endpoint: "list" | "create",
-): string | null {
+export function getBackendProjectsUrl(): string | null {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   return new URL(`${baseUrl.pathname}/projects`, baseUrl).toString();

@@ -25,7 +25,7 @@ export async function proxyProjectsRequest(
   const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (!token) return authError(401, "Authentication is required");
 
-  const backendUrl = getBackendProjectsUrl(endpoint);
+  const backendUrl = getBackendProjectsUrl();
   if (!backendUrl) return authError(503, "Projects service is not configured");
 
   let body: string | undefined;

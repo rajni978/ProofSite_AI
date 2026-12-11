@@ -15,7 +15,6 @@ export const dashboardNavigation: Record<UserRole, NavigationItem[]> = {
     { label: "Subcontractors", section: "subcontractors", icon: "subcontractors" },
     { label: "Workers", section: "workers", icon: "workers" },
     { label: "Attendance", section: "attendance", icon: "attendance" },
-    { label: "Safety Verification", section: "safety-verification", icon: "safety" },
     { label: "Daily Reports", section: "daily-reports", icon: "reports" },
     { label: "AI Verification Center", section: "ai-verification", icon: "verification" },
     { label: "Milestones", section: "milestones", icon: "milestones" },

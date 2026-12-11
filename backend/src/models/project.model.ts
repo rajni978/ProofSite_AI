@@ -7,6 +7,7 @@ export const PROJECT_STATUSES = [
   "COMPLETED",
   "ARCHIVED",
 ] as const;
+
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
 export interface ProjectFields {
@@ -14,6 +15,9 @@ export interface ProjectFields {
   name: string;
   siteAddress: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius: number;
   startDate: Date;
   endDate: Date;
   status: ProjectStatus;
@@ -33,6 +37,15 @@ const projectSchema = new Schema<ProjectFields>(
     name: { type: String, required: true, trim: true, maxlength: 160 },
     siteAddress: { type: String, required: true, trim: true, maxlength: 240 },
     location: { type: String, required: true, trim: true, maxlength: 160 },
+    latitude: { type: Number, min: -90, max: 90 },
+    longitude: { type: Number, min: -180, max: 180 },
+    geofenceRadius: {
+      type: Number,
+      min: 20,
+      max: 1000,
+      default: 100,
+      required: true,
+    },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
     status: {

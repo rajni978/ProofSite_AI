@@ -1,3 +1,4 @@
+
 import { ApiError } from "../utils/api-error";
 import { PROJECT_STATUSES, type ProjectStatus } from "../models/project.model";
 
@@ -36,6 +37,38 @@ function parseDate(value: unknown, label: string): Date {
   return parsed;
 }
 
+function optionalNumber(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new ApiError(400, `${label} must be a valid number`);
+  }
+  return value;
+}
+
+function parseGeofenceRadius(value: unknown): number {
+  const radius = optionalNumber(value, "Geofence radius");
+  if (radius < 20 || radius > 1000) {
+    throw new ApiError(400, "Geofence radius must be between 20 and 1000 metres");
+  }
+  return radius;
+}
+
+export function validateCoordinates(
+  latitude: number | undefined,
+  longitude: number | undefined,
+): void {
+  if ((latitude === undefined) !== (longitude === undefined)) {
+    throw new ApiError(400, "Both latitude and longitude must be provided together");
+  }
+
+  if (latitude !== undefined && (latitude < -90 || latitude > 90)) {
+    throw new ApiError(400, "Latitude must be between -90 and 90");
+  }
+
+  if (longitude !== undefined && (longitude < -180 || longitude > 180)) {
+    throw new ApiError(400, "Longitude must be between -180 and 180");
+  }
+}
+
 export function validateDateRange(startDate: Date, endDate: Date): void {
   if (endDate < startDate) {
     throw new ApiError(400, "Project end date must be on or after the start date");
@@ -46,6 +79,9 @@ export interface ProjectCreationInput {
   name: string;
   siteAddress: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius: number;
   startDate: Date;
   endDate: Date;
   status?: ProjectStatus;
@@ -55,6 +91,9 @@ export interface ProjectUpdateInput {
   name?: string;
   siteAddress?: string;
   location?: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius?: number;
   startDate?: Date;
   endDate?: Date;
   status?: ProjectStatus;
@@ -69,6 +108,16 @@ export function parseProjectCreationInput(value: unknown): ProjectCreationInput 
   const startDate = parseDate(body.startDate, "Project start date");
   const endDate = parseDate(body.endDate, "Project end date");
 
+  const latitude =
+    body.latitude === undefined ? undefined : optionalNumber(body.latitude, "Latitude");
+  const longitude =
+    body.longitude === undefined ? undefined : optionalNumber(body.longitude, "Longitude");
+
+  validateCoordinates(latitude, longitude);
+
+  const geofenceRadius =
+    body.geofenceRadius === undefined ? 100 : parseGeofenceRadius(body.geofenceRadius);
+
   validateDateRange(startDate, endDate);
 
   let status: ProjectStatus = "PLANNING";
@@ -82,7 +131,17 @@ export function parseProjectCreationInput(value: unknown): ProjectCreationInput 
     status = body.status as ProjectStatus;
   }
 
-  return { name, siteAddress, location, startDate, endDate, status };
+  return {
+    name,
+    siteAddress,
+    location,
+    latitude,
+    longitude,
+    geofenceRadius,
+    startDate,
+    endDate,
+    status,
+  };
 }
 
 export function parseProjectUpdateInput(value: unknown): ProjectUpdateInput {
@@ -98,6 +157,16 @@ export function parseProjectUpdateInput(value: unknown): ProjectUpdateInput {
   }
   if (body.location !== undefined) {
     input.location = requiredText(body.location, "Project location", 2, 160);
+  }
+
+  if (body.latitude !== undefined) {
+    input.latitude = optionalNumber(body.latitude, "Latitude");
+  }
+  if (body.longitude !== undefined) {
+    input.longitude = optionalNumber(body.longitude, "Longitude");
+  }
+  if (body.geofenceRadius !== undefined) {
+    input.geofenceRadius = parseGeofenceRadius(body.geofenceRadius);
   }
 
   let startDate: Date | undefined;

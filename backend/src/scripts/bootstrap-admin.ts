@@ -2,6 +2,7 @@ import "dotenv/config";
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import mongoose from "mongoose";
+import { connectToMongo } from "../config/database";
 import { ApiError } from "../utils/api-error";
 import { getServerEnvironment } from "../config/environment";
 import { User } from "../models/user.model";
@@ -60,7 +61,7 @@ function getErrorCode(error: unknown): number | undefined {
 
 async function provisionInitialAdmin(): Promise<void> {
   const { MONGODB_URI } = getServerEnvironment();
-  await mongoose.connect(MONGODB_URI);
+  await connectToMongo(MONGODB_URI);
   await User.init();
   const database = mongoose.connection.db;
   if (!database) throw new Error("MongoDB connection is not ready");

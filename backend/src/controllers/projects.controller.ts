@@ -5,7 +5,8 @@ import { User } from "../models/user.model";
 import {
   parseProjectCreationInput,
   parseProjectUpdateInput,
-  validateDateRange,
+   validateDateRange,
+  validateCoordinates,
 } from "../middleware/validate-projects";
 
 function getUserId(request: Parameters<RequestHandler>[0]): string {
@@ -36,6 +37,9 @@ function toProjectResponse(project: {
   name: string;
   siteAddress: string;
   location: string;
+    latitude?: number;
+  longitude?: number;
+  geofenceRadius: number;
   startDate: Date;
   endDate: Date;
   status: string;
@@ -49,6 +53,9 @@ function toProjectResponse(project: {
     name: project.name,
     siteAddress: project.siteAddress,
     location: project.location,
+        latitude: project.latitude,
+    longitude: project.longitude,
+    geofenceRadius: project.geofenceRadius ?? 100,
     startDate: project.startDate.toISOString(),
     endDate: project.endDate.toISOString(),
     status: project.status,
@@ -67,6 +74,9 @@ export const createProject: RequestHandler = async (request, response) => {
     name: input.name,
     siteAddress: input.siteAddress,
     location: input.location,
+        latitude: input.latitude,
+    longitude: input.longitude,
+    geofenceRadius: input.geofenceRadius,
     startDate: input.startDate,
     endDate: input.endDate,
     status: input.status,
@@ -110,9 +120,19 @@ export const updateProject: RequestHandler = async (request, response) => {
   const endDate = input.endDate ?? project.endDate;
   validateDateRange(startDate, endDate);
 
+    const latitude = input.latitude ?? project.latitude;
+  const longitude = input.longitude ?? project.longitude;
+
+  validateCoordinates(latitude, longitude);
+
   if (input.name !== undefined) project.name = input.name;
   if (input.siteAddress !== undefined) project.siteAddress = input.siteAddress;
   if (input.location !== undefined) project.location = input.location;
+    if (input.latitude !== undefined) project.latitude = input.latitude;
+  if (input.longitude !== undefined) project.longitude = input.longitude;
+  if (input.geofenceRadius !== undefined) {
+    project.geofenceRadius = input.geofenceRadius;
+  }
   if (input.startDate !== undefined) project.startDate = input.startDate;
   if (input.endDate !== undefined) project.endDate = input.endDate;
   if (input.status !== undefined) project.status = input.status;

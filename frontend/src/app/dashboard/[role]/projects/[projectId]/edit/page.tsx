@@ -49,6 +49,7 @@ export default async function ProjectEditPage({
       />
       <div className="dashboard-panel">
         <ProjectForm
+          key={project.id}
           projectId={project.id}
           initialData={project}
         />

@@ -1,3 +1,4 @@
+
 import type { RequestHandler } from "express";
 import { Types } from "mongoose";
 
@@ -17,11 +18,17 @@ async function getSubcontractor(
   const user = await User.findById(request.authUser.userId);
 
   if (!user || user.status !== "ACTIVE" || user.role !== "SUBCONTRACTOR") {
-    throw new ApiError(403, "Only active subcontractors can manage worker assignments");
+    throw new ApiError(
+      403,
+      "Only active subcontractors can manage worker assignments",
+    );
   }
 
   if (!user.organizationId) {
-    throw new ApiError(403, "Your account is not associated with an organization");
+    throw new ApiError(
+      403,
+      "Your account is not associated with an organization",
+    );
   }
 
   return {
@@ -95,9 +102,7 @@ export const assignWorkerToProject: RequestHandler = async (
         id: assignment.id,
         projectId: assignment.projectId.toString(),
         workerId: assignment.workerId.toString(),
-        subcontractorId: assignment.subcontractorId.toString(),
         status: assignment.status,
-        assignedAt: assignment.assignedAt.toISOString(),
       },
     });
   } catch (error: unknown) {
@@ -107,7 +112,10 @@ export const assignWorkerToProject: RequestHandler = async (
       "code" in error &&
       error.code === 11000
     ) {
-      throw new ApiError(409, "Worker is already actively assigned to this project");
+      throw new ApiError(
+        409,
+        "Worker is already actively assigned to this project",
+      );
     }
 
     throw error;
@@ -233,6 +241,9 @@ export const listMyWorkerAssignments: RequestHandler = async (
       name: project.name,
       siteAddress: project.siteAddress,
       location: project.location,
+      latitude: project.latitude ?? null,
+      longitude: project.longitude ?? null,
+      geofenceRadius: project.geofenceRadius,
       startDate: project.startDate.toISOString(),
       endDate: project.endDate.toISOString(),
       status: project.status,

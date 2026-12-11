@@ -26,9 +26,9 @@ export interface UserFields {
   password: string;
   role: UserRole;
   status: UserStatus;
-organizationId?: Types.ObjectId | null;
-subcontractorId?: Types.ObjectId | null;
-onboardingStatus: OnboardingStatus;
+  organizationId?: Types.ObjectId | null;
+  subcontractorId?: Types.ObjectId | null;
+  onboardingStatus: OnboardingStatus;
   createdAt: Date;
   updatedAt: Date;
 }

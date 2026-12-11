@@ -75,3 +75,42 @@ export async function acceptOrganizationInvitation(
     },
   );
 }
+
+export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
+
+export interface OrganizationInvitationItem {
+  id: string;
+  fullName: string;
+  email: string;
+  role: InvitationRole;
+  status: InvitationStatus;
+  expiresAt: string;
+  createdAt: string;
+  acceptedAt: string | null;
+}
+
+export interface OrganizationInvitationsResponse {
+  invitations: OrganizationInvitationItem[];
+  summary: {
+    total: number;
+    pending: number;
+    accepted: number;
+    expired: number;
+    revoked: number;
+  };
+}
+
+export async function listOrganizationInvitations(): Promise<OrganizationInvitationsResponse> {
+  return apiRequest<OrganizationInvitationsResponse>(
+    "/api/organization-invitations",
+  );
+}
+
+export async function revokeOrganizationInvitation(
+  invitationId: string,
+): Promise<{ message: string; invitation: { id: string; status: "REVOKED" } }> {
+  return apiRequest(
+    `/api/organization-invitations/${encodeURIComponent(invitationId)}/revoke`,
+    { method: "PATCH" },
+  );
+}

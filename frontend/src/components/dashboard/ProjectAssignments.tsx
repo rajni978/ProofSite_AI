@@ -46,8 +46,39 @@ export function ProjectAssignments({
   }, [projectId]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+
+    async function fetchInitialData() {
+      try {
+        const [usersResponse, assignmentsResponse] = await Promise.all([
+          listOrganizationSubcontractors(),
+          listProjectAssignments(projectId),
+        ]);
+
+        if (active) {
+          setSubcontractors(usersResponse.subcontractors);
+          setAssignments(assignmentsResponse.assignments);
+          setError("");
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load project assignments.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void fetchInitialData();
+
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
 
   const activeAssignments = assignments.filter(
     (assignment) => assignment.status === "ACTIVE",

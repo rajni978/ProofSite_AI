@@ -5,7 +5,6 @@ import type {
   Project,
   ProjectsResponse,
   UpdateProjectRequest,
-  UpdateProjectResponse,
 } from "@/types/projects";
 
 export function listProjects(): Promise<ProjectsResponse> {

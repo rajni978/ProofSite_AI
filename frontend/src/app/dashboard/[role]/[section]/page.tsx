@@ -7,8 +7,16 @@ import { DashboardIcon } from "@/components/dashboard/DashboardIcon";
 import { ProjectsSection } from "@/components/dashboard/ProjectsSection";
 import { SubcontractorsSection } from "@/components/dashboard/SubcontractorsSection";
 import { WorkersSection } from "@/components/dashboard/WorkersSection";
+import { AttendanceSection } from "@/components/dashboard/AttendanceSection";
+import { DailyReportsSection } from "@/components/dashboard/DailyReportsSection";
+import { AIVerificationSection } from "@/components/dashboard/AIVerificationSection";
+import { MilestonesSection } from "@/components/dashboard/MilestonesSection";
+import { PaymentsSection } from "@/components/dashboard/PaymentsSection";
+import { AnalyticsSection } from "@/components/dashboard/AnalyticsSection";
+import { SettingsSection } from "@/components/dashboard/SettingsSection";
 import { getNavigationItem } from "@/config/dashboard-navigation";
 import { getServerCurrentUser } from "@/lib/auth-proxy";
+import { WorkerOverview } from "@/components/dashboard/WorkerOverview";
 
 const PROJECT_SECTIONS = new Set(["projects", "my-projects", "assigned-projects"]);
 
@@ -45,30 +53,77 @@ export default async function DashboardSectionPage({
     user.role === "ADMIN" && section === "subcontractors";
   const isWorkersSection =
     user.role === "ADMIN" && section === "workers";
+  const isAdminDailyReportsSection =
+    user.role === "ADMIN" && section === "daily-reports";
+  const isAdminAIVerificationSection =
+    user.role === "ADMIN" && section === "ai-verification";
 
+  const isAdminMilestonesSection =
+    user.role === "ADMIN" && section === "milestones";
+
+  const isAdminPaymentsSection =
+    user.role === "ADMIN" && section === "payments";
+
+  const isAdminAnalyticsSection =
+    user.role === "ADMIN" && section === "analytics";
+
+  const isAdminSettingsSection =
+    user.role === "ADMIN" && section === "settings";
+
+  const isAdminAttendanceSection =
+    user.role === "ADMIN" && section === "attendance";
+
+  const isWorkerAttendanceSection =
+    user.role === "WORKER" && section === "my-attendance";
   return (
     <DashboardLayout user={user} title={navigationItem.label}>
       <div className="dashboard-overview">
-        <PageHeader
-          eyebrow="Workspace"
-          title={navigationItem.label}
-          description={
-            isProjectSection
-              ? "Manage construction projects for your organization."
-              : isSubcontractorsSection
-                ? "Invite and manage subcontractors in your organization."
-                : isWorkersSection
-                  ? "View and manage workers in your organization."
-                  : "This area is part of your role-specific workspace."
-          }
-        />
+        {!isAdminAttendanceSection &&
+          !isAdminDailyReportsSection &&
+          !isAdminAIVerificationSection &&
+          !isAdminMilestonesSection &&
+          !isAdminPaymentsSection &&
+          !isAdminAnalyticsSection &&
+          !isAdminSettingsSection && (
+          <PageHeader
+            eyebrow="Workspace"
+            title={navigationItem.label}
+            description={
+              isProjectSection
+                ? "Manage construction projects for your organization."
+                : isSubcontractorsSection
+                  ? "Invite and manage subcontractors in your organization."
+                  : isWorkersSection
+                    ? "View and manage workers in your organization."
+                    : isAdminDailyReportsSection
+                      ? "Review submitted work reports, proof photos, and approval status."
+                      : "This area is part of your role-specific workspace."
+            }
+          />
+        )}
 
-        {isProjectSection ? (
+        {isAdminSettingsSection ? (
+          <SettingsSection />
+        ) : isAdminAnalyticsSection ? (
+          <AnalyticsSection />
+        ) : isAdminPaymentsSection ? (
+          <PaymentsSection />
+        ) : isAdminMilestonesSection ? (
+          <MilestonesSection />
+        ) : isAdminAIVerificationSection ? (
+          <AIVerificationSection />
+        ) : isAdminAttendanceSection ? (
+          <AttendanceSection />
+        ) : isWorkerAttendanceSection ? (
+          <WorkerOverview fullName={user.fullName} />
+        ) : isProjectSection ? (
           <ProjectsSection userRole={user.role} />
         ) : isSubcontractorsSection ? (
           <SubcontractorsSection />
         ) : isWorkersSection ? (
           <WorkersSection />
+        ) : isAdminDailyReportsSection ? (
+          <DailyReportsSection />
         ) : (
           <section className="dashboard-panel placeholder-panel">
             <EmptyState
@@ -83,6 +138,7 @@ export default async function DashboardSectionPage({
             </p>
           </section>
         )}
+
       </div>
     </DashboardLayout>
   );

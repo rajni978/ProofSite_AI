@@ -5,6 +5,7 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import mongoose from "mongoose";
+import { connectToE2EDatabase } from "../src/config/database";
 import app from "../src/app";
 import { Organization } from "../src/models/organization.model";
 import { Project } from "../src/models/project.model";
@@ -36,12 +37,11 @@ const firstProject = {
 
 test(
   "onboarding persists drafts, enforces ADMIN access, and completes transactionally and idempotently",
-  { skip: !process.env.MONGODB_URI || !process.env.JWT_SECRET },
-  async (context) => {
+  { skip: process.env.E2E_TEST_MODE !== "true" },
+  async () => {
     const mongoUri = process.env.MONGODB_URI;
     if (!mongoUri || !process.env.JWT_SECRET) {
-      context.skip("MONGODB_URI and JWT_SECRET are required for integration tests");
-      return;
+      throw new Error("E2E_TEST_MODE requires MONGODB_URI and JWT_SECRET");
     }
 
     const suffix = randomBytes(12).toString("hex");
@@ -53,7 +53,7 @@ test(
     let workerId: string | undefined;
 
     try {
-      await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 8000 });
+      await connectToE2EDatabase(mongoUri, { serverSelectionTimeoutMS: 8000 });
       connected = true;
       await Promise.all([Organization.init(), Project.init()]);
 

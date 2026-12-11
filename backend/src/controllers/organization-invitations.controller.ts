@@ -1,7 +1,7 @@
 
 import type { RequestHandler } from "express";
 import { randomBytes, createHash } from "crypto";
-import { startSession } from "mongoose";
+import { startSession, Types } from "mongoose";
 
 import { User } from "../models/user.model";
 import {
@@ -370,5 +370,120 @@ const result = acceptedUser as AcceptedUser | null;
     message: "Invitation accepted successfully",
     user: result,
     token: signAuthToken(result.id),
+  });
+};
+
+
+export const listOrganizationInvitations: RequestHandler = async (
+  request,
+  response,
+) => {
+  if (!request.authUser) {
+    throw new ApiError(401, "Authentication is required");
+  }
+
+  const admin = await User.findOne({
+    _id: request.authUser.userId,
+    role: "ADMIN",
+    status: "ACTIVE",
+  }).select("_id organizationId");
+
+  if (!admin?.organizationId) {
+    throw new ApiError(403, "Admin organization not found");
+  }
+
+  const invitations = await OrganizationInvitation.find({
+    organizationId: admin.organizationId,
+  })
+    .select("_id fullName email role status expiresAt acceptedAt createdAt")
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
+
+  const now = new Date();
+
+  const formattedInvitations = invitations.map((invitation) => {
+    const effectiveStatus =
+      invitation.status === "PENDING" && invitation.expiresAt <= now
+        ? "EXPIRED"
+        : invitation.status;
+
+    return {
+      id: invitation._id.toString(),
+      fullName: invitation.fullName,
+      email: invitation.email,
+      role: invitation.role,
+      status: effectiveStatus,
+      expiresAt: invitation.expiresAt.toISOString(),
+      acceptedAt: invitation.acceptedAt?.toISOString() ?? null,
+      createdAt: invitation.createdAt.toISOString(),
+    };
+  });
+
+  response.status(200).json({
+    invitations: formattedInvitations,
+    summary: {
+      total: formattedInvitations.length,
+      pending: formattedInvitations.filter((item) => item.status === "PENDING").length,
+      accepted: formattedInvitations.filter((item) => item.status === "ACCEPTED").length,
+      expired: formattedInvitations.filter((item) => item.status === "EXPIRED").length,
+      revoked: formattedInvitations.filter((item) => item.status === "REVOKED").length,
+    },
+  });
+};
+
+export const revokeOrganizationInvitation: RequestHandler = async (
+  request,
+  response,
+) => {
+  if (!request.authUser) {
+    throw new ApiError(401, "Authentication is required");
+  }
+
+  const rawInvitationId = request.params.invitationId;
+  const invitationId = Array.isArray(rawInvitationId)
+    ? rawInvitationId[0]
+    : rawInvitationId;
+
+  if (!Types.ObjectId.isValid(invitationId)) {
+    throw new ApiError(400, "Invalid invitation ID");
+  }
+
+  const admin = await User.findOne({
+    _id: request.authUser.userId,
+    role: "ADMIN",
+    status: "ACTIVE",
+  }).select("_id organizationId");
+
+  if (!admin?.organizationId) {
+    throw new ApiError(403, "Admin organization not found");
+  }
+
+  const invitation = await OrganizationInvitation.findOne({
+    _id: invitationId,
+    organizationId: admin.organizationId,
+  });
+
+  if (!invitation) {
+    throw new ApiError(404, "Invitation not found");
+  }
+
+  if (invitation.status !== "PENDING") {
+    throw new ApiError(409, "Only pending invitations can be revoked");
+  }
+
+  if (invitation.expiresAt <= new Date()) {
+    throw new ApiError(409, "This invitation has already expired");
+  }
+
+  invitation.status = "REVOKED";
+  await invitation.save();
+
+  response.status(200).json({
+    message: "Invitation revoked successfully",
+    invitation: {
+      id: invitation.id,
+      status: invitation.status,
+    },
   });
 };

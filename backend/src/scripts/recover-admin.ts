@@ -4,6 +4,7 @@ import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import mongoose from "mongoose";
 
+import { connectToMongo } from "../config/database";
 import { getServerEnvironment } from "../config/environment";
 import { User } from "../models/user.model";
 
@@ -58,7 +59,7 @@ function readHiddenInput(label: string): Promise<string> {
 async function recoverAdmin(): Promise<void> {
   const { MONGODB_URI } = getServerEnvironment();
 
-  await mongoose.connect(MONGODB_URI);
+  await connectToMongo(MONGODB_URI);
 
   const admins = await User.find({
     role: "ADMIN",

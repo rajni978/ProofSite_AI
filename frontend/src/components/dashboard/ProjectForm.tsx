@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent, useEffect } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { AuthButton } from "../auth/AuthButton";
@@ -40,9 +40,18 @@ export function ProjectForm({
   const [siteAddress, setSiteAddress] = useState(
     initialData?.siteAddress ?? ""
   );
-  const [location, setLocation] = useState(
-    initialData?.location ?? ""
+  const [location, setLocation] = useState(initialData?.location ?? "");
+
+  const [latitude, setLatitude] = useState(
+    initialData?.latitude?.toString() ?? ""
   );
+  const [longitude, setLongitude] = useState(
+    initialData?.longitude?.toString() ?? ""
+  );
+  const [geofenceRadius, setGeofenceRadius] = useState(
+    initialData?.geofenceRadius?.toString() ?? "100"
+  );
+
   const [startDate, setStartDate] = useState(
     formatDateForInput(initialData?.startDate)
   );
@@ -54,25 +63,10 @@ export function ProjectForm({
   );
 
   const [error, setError] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<
-    Record<string, string>
-  >({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setSiteAddress(initialData.siteAddress);
-      setLocation(initialData.location);
-      setStartDate(formatDateForInput(initialData.startDate));
-      setEndDate(formatDateForInput(initialData.endDate));
-      setStatus(initialData.status);
-    }
-  }, [initialData]);
-
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setError("");
@@ -90,6 +84,39 @@ export function ProjectForm({
 
     if (!location.trim()) {
       setError("Enter a project location.");
+      return;
+    }
+
+    // GPS coordinates must be entered together.
+    const hasLatitude = latitude.trim() !== "";
+    const hasLongitude = longitude.trim() !== "";
+
+    if (hasLatitude !== hasLongitude) {
+      setError("Enter both latitude and longitude, or leave both empty.");
+      return;
+    }
+
+    // Validate GPS coordinate ranges.
+    if (hasLatitude && hasLongitude) {
+      const lat = Number(latitude);
+      const lng = Number(longitude);
+
+      if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+        setError("Latitude must be between -90 and 90.");
+        return;
+      }
+
+      if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+        setError("Longitude must be between -180 and 180.");
+        return;
+      }
+    }
+
+    // Validate geofence radius.
+    const radius = Number(geofenceRadius);
+
+    if (!Number.isFinite(radius) || radius < 20 || radius > 1000) {
+      setError("Geofence radius must be between 20 and 1000 metres.");
       return;
     }
 
@@ -112,6 +139,9 @@ export function ProjectForm({
       name: name.trim(),
       siteAddress: siteAddress.trim(),
       location: location.trim(),
+      latitude: hasLatitude ? Number(latitude) : undefined,
+      longitude: hasLongitude ? Number(longitude) : undefined,
+      geofenceRadius: radius,
       startDate,
       endDate,
       status,
@@ -131,6 +161,9 @@ export function ProjectForm({
         setName("");
         setSiteAddress("");
         setLocation("");
+        setLatitude("");
+        setLongitude("");
+        setGeofenceRadius("100");
         setStartDate("");
         setEndDate("");
         setStatus("PLANNING");
@@ -152,11 +185,7 @@ export function ProjectForm({
   }
 
   return (
-    <form
-      className="project-form"
-      onSubmit={handleSubmit}
-      noValidate
-    >
+    <form className="project-form" onSubmit={handleSubmit} noValidate>
       {error && <FormError message={error} />}
 
       <FormInput
@@ -196,6 +225,39 @@ export function ProjectForm({
       />
 
       <FormInput
+        id="project-latitude"
+        name="latitude"
+        label="Latitude"
+        type="number"
+        placeholder="e.g. 30.7046"
+        value={latitude}
+        onChange={(event) => setLatitude(event.target.value)}
+        step="any"
+      />
+
+      <FormInput
+        id="project-longitude"
+        name="longitude"
+        label="Longitude"
+        type="number"
+        placeholder="e.g. 76.7179"
+        value={longitude}
+        onChange={(event) => setLongitude(event.target.value)}
+        step="any"
+      />
+
+      <FormInput
+        id="project-geofence-radius"
+        name="geofenceRadius"
+        label="Attendance radius (metres)"
+        type="number"
+        value={geofenceRadius}
+        onChange={(event) => setGeofenceRadius(event.target.value)}
+        min={20}
+        max={1000}
+      />
+
+      <FormInput
         id="project-start-date"
         name="startDate"
         label="Start date"
@@ -223,9 +285,7 @@ export function ProjectForm({
           id="project-status"
           name="status"
           value={status}
-          onChange={(event) =>
-            setStatus(event.target.value as ProjectStatus)
-          }
+          onChange={(event) => setStatus(event.target.value as ProjectStatus)}
           required
         >
           <option value="PLANNING">Planning</option>
@@ -239,9 +299,7 @@ export function ProjectForm({
       <AuthButton
         type="submit"
         loading={loading}
-        loadingLabel={
-          isEditMode ? "Saving changes..." : "Creating project..."
-        }
+        loadingLabel={isEditMode ? "Saving changes..." : "Creating project..."}
       >
         {isEditMode ? "Save changes" : "Create project"}
       </AuthButton>

@@ -4,6 +4,23 @@ import type {
   WorkersResponse,
 } from "@/types/workers";
 
+export interface WorkerAssignedProject {
+  id: string;
+  name: string;
+  siteAddress: string;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  geofenceRadius: number;
+  startDate: string;
+  endDate: string;
+  status: string;
+}
+
+interface WorkerAssignedProjectsResponse {
+  projects: WorkerAssignedProject[];
+}
+
 export async function getWorkers(
   query: WorkersQuery = {},
 ): Promise<WorkersResponse> {
@@ -25,4 +42,15 @@ export async function getWorkers(
   return apiRequest<WorkersResponse>(endpoint, {
     method: "GET",
   });
+}
+
+export async function getMyAssignedProjects(): Promise<WorkerAssignedProject[]> {
+  const response = await apiRequest<WorkerAssignedProjectsResponse>(
+    "/api/workers/me/projects",
+    {
+      method: "GET",
+    },
+  );
+
+  return response.projects;
 }

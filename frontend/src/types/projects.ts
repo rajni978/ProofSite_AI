@@ -1,4 +1,9 @@
-export type ProjectStatus = "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "ARCHIVED";
+export type ProjectStatus =
+  | "PLANNING"
+  | "ACTIVE"
+  | "ON_HOLD"
+  | "COMPLETED"
+  | "ARCHIVED";
 
 export interface Project {
   id: string;
@@ -6,6 +11,9 @@ export interface Project {
   name: string;
   siteAddress: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius: number;
   startDate: string;
   endDate: string;
   status: ProjectStatus;
@@ -18,6 +26,9 @@ export interface CreateProjectRequest {
   name: string;
   siteAddress: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius?: number;
   startDate: string;
   endDate: string;
   status?: ProjectStatus;
@@ -35,6 +46,9 @@ export interface UpdateProjectRequest {
   name?: string;
   siteAddress?: string;
   location?: string;
+  latitude?: number;
+  longitude?: number;
+  geofenceRadius?: number;
   startDate?: string;
   endDate?: string;
   status?: ProjectStatus;

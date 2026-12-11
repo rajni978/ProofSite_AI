@@ -21,13 +21,13 @@ export function ProjectList({ userRole, refreshKey }: ProjectListProps) {
 useEffect(() => {
   let cancelled = false;
 
-  setLoading(true);
-  setError(null);
-
   async function load() {
     try {
       const response = await listProjects();
-      if (!cancelled) setProjects(response.projects);
+      if (!cancelled) {
+        setProjects(response.projects);
+        setError(null);
+      }
     } catch (err) {
       if (!cancelled) {
         setError(
@@ -127,7 +127,7 @@ useEffect(() => {
     {
       key: "status",
       header: "Status",
-      cell: (row: Project) => <StatusBadge status={row.status as any} />,
+      cell: (row: Project) => <StatusBadge status={row.status} />,
     },
   ];
 
